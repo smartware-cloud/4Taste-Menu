@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4Taste Menu</title>
+  <style>
+    :root{
+      --bg:#050505;
+      --panel:#0f0f10;
+      --panel-2:#171718;
+      --text:#f5f5f5;
+      --muted:#b7b7b7;
+      --line:rgba(255,106,0,.18);
+      --accent:#ff6a00;
+      --accent-2:#ff9a3d;
+      --chip:#22150c;
+      --shadow:0 18px 40px rgba(0,0,0,.45);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box;scroll-behavior:smooth}
+
+    body{
+      margin:0;
+      font-family:Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(255,106,0,.16), transparent 30%),
+        radial-gradient(circle at top left, rgba(255,106,0,.08), transparent 25%),
+        linear-gradient(180deg, #080808 0%, #000 100%);
+      color:var(--text);
+    }
+
+    body.rtl{
+      direction:rtl;
+      text-align:right;
+      font-family:"Noto Sans Arabic", Tahoma, Arial, sans-serif;
+    }
+
+    a{color:inherit;text-decoration:none}
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      padding:36px 20px 26px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,106,0,.08), rgba(0,0,0,0));
+    }
+
+    .hero::before,
+    .hero::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      filter:blur(50px);
+      z-index:0;
+    }
+
+    .hero::before{
+      width:220px;height:220px;
+      background:rgba(255,106,0,.18);
+      top:-80px;right:-50px;
+    }
+
+    .hero::after{
+      width:180px;height:180px;
+      background:rgba(255,106,0,.12);
+      bottom:-70px;left:-60px;
+    }
+
+    .hero-inner{
+      position:relative;
+      z-index:1;
+      max-width:1200px;
+      margin:0 auto;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      align-items:flex-start;
+      margin-bottom:16px;
+      flex-wrap:wrap;
+    }
+
+    .lang-switcher{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,106,0,.18);
+      border-radius:999px;
+      padding:6px;
+      backdrop-filter:blur(12px);
+    }
+
+    .lang-btn{
+      border:0;
+      background:transparent;
+      color:#f2f2f2;
+      padding:10px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:13px;
+      letter-spacing:.04em;
+      transition:.25s ease;
+    }
+
+    .lang-btn:hover,
+    .lang-btn.active{
+      background:linear-gradient(180deg, rgba(255,106,0,.22), rgba(255,106,0,.10));
+      color:#fff;
+      box-shadow:0 8px 20px rgba(255,106,0,.18);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 14px;
+      border:1px solid rgba(255,106,0,.35);
+      background:rgba(255,106,0,.08);
+      border-radius:999px;
+      color:var(--accent-2);
+      font-size:13px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      margin-bottom:14px;
+      backdrop-filter:blur(12px);
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(42px, 7vw, 78px);
+      line-height:.95;
+      letter-spacing:-.04em;
+    }
+
+    .hero p{
+      max-width:700px;
+      color:#ddd;
+      margin:14px 0 0;
+      font-size:16px;
+      line-height:1.7;
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.3fr .7fr;
+      gap:20px;
+      align-items:end;
+    }
+
+    .hero-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,106,0,.16);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      padding:18px;
+      display:grid;
+      gap:12px;
+    }
+
+    .hero-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+    }
+
+    .stat{
+      background:var(--panel);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .stat b{
+      display:block;
+      color:var(--accent-2);
+      font-size:22px;
+      margin-bottom:4px;
+    }
+
+    .stat span{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .nav-wrap{
+      position:sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter:blur(14px);
+      background:rgba(4,4,4,.72);
+      border-bottom:1px solid rgba(255,106,0,.12);
+    }
+
+    .nav{
+      max-width:1200px;
+      margin:0 auto;
+      padding:12px 20px;
+      display:flex;
+      gap:10px;
+      overflow:auto;
+    }
+
+    .nav a{
+      white-space:nowrap;
+      padding:10px 14px;
+      border-radius:999px;
+      background:#101010;
+      border:1px solid rgba(255,255,255,.06);
+      color:#e6e6e6;
+      transition:.25s ease;
+      font-size:14px;
+    }
+
+    .nav a:hover{
+      border-color:rgba(255,106,0,.4);
+      color:#fff;
+      transform:translateY(-1px);
+      background:#171717;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:28px 20px 60px;
+    }
+
+    .section{
+      margin-bottom:26px;
+    }
+
+    .section-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:end;
+      gap:14px;
+      margin-bottom:14px;
+    }
+
+    .section-title h2{
+      margin:0;
+      font-size:clamp(26px, 4vw, 38px);
+      letter-spacing:-.03em;
+    }
+
+    .section-title p{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      max-width:560px;
+      line-height:1.6;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:18px;
+    }
+
+    .card{
+      position:relative;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid rgba(255,106,0,.1);
+      border-radius:28px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at top right, rgba(255,106,0,.12), transparent 35%);
+      pointer-events:none;
+    }
+
+    .card:hover{
+      transform:translateY(-5px);
+      border-color:rgba(255,106,0,.32);
+      box-shadow:0 24px 50px rgba(0,0,0,.55);
+    }
+
+    .card-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      margin-bottom:10px;
+    }
+
+    .card h3{
+      margin:0;
+      font-size:24px;
+      letter-spacing:-.03em;
+    }
+
+    .price{
+      min-width:max-content;
+      padding:8px 12px;
+      border-radius:999px;
+      background:linear-gradient(180deg, rgba(255,106,0,.18), rgba(255,106,0,.08));
+      color:#ffd4ae;
+      font-weight:700;
+      font-size:14px;
+      border:1px solid rgba(255,106,0,.2);
+    }
+
+    .tagline{
+      color:var(--accent-2);
+      font-size:13px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      margin-bottom:12px;
+    }
+
+    .desc{
+      color:#dfdfdf;
+      font-size:15px;
+      line-height:1.75;
+      margin:0 0 12px;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:8px;
+    }
+
+    .chip{
+      padding:8px 11px;
+      background:var(--chip);
+      color:#ffc28d;
+      border:1px solid rgba(255,106,0,.18);
+      border-radius:999px;
+      font-size:12px;
+    }
+
+    .sizes{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .size-box{
+      background:#101011;
+      border:1px solid rgba(255,255,255,.07);
+      border-radius:18px;
+      padding:12px;
+      text-align:center;
+    }
+
+    .size-box span{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:4px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+
+    body.rtl .size-box span,
+    body.rtl .badge,
+    body.rtl .tagline{
+      text-transform:none;
+      letter-spacing:0;
+    }
+
+    .size-box b{
+      color:#fff;
+      font-size:17px;
+    }
+
+    .simple-list{
+      display:grid;
+      gap:14px;
+    }
+
+    .simple-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid rgba(255,106,0,.1);
+      border-radius:22px;
+      padding:16px 18px;
+      transition:.25s ease;
+    }
+
+    .simple-item:hover{
+      transform:translateY(-3px);
+      border-color:rgba(255,106,0,.3);
+    }
+
+    .simple-item h3{
+      margin:0 0 6px;
+      font-size:21px;
+    }
+
+    .simple-item p{
+      margin:0;
+      color:#d9d9d9;
+      line-height:1.7;
+      font-size:15px;
+    }
+
+    footer{
+      padding:16px 20px 40px;
+      text-align:center;
+      color:#979797;
+      font-size:13px;
+    }
+
+    @media (max-width: 960px){
+      .hero-grid,.grid{grid-template-columns:1fr}
+      .hero-stats{grid-template-columns:1fr 1fr 1fr}
+    }
+
+    @media (max-width: 680px){
+      .hero{padding-top:28px}
+      .hero-stats{grid-template-columns:1fr}
+      .section-title{flex-direction:column;align-items:flex-start}
+      .card-top,.simple-item,.topbar{flex-direction:column}
+      .sizes{grid-template-columns:1fr}
+      .price{align-self:flex-start}
+      .nav{padding:10px 14px}
+      .container{padding:22px 14px 54px}
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <div class="badge" id="badge">🔥 Fresh • Delicious • Made to Impress</div>
+        <div class="lang-switcher" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang="en">English</button>
+          <button class="lang-btn" data-lang="ku">کوردی</button>
+          <button class="lang-btn" data-lang="ar">العربية</button>
+        </div>
+      </div>
+      <div class="hero-grid">
+        <div>
+          <h1 id="heroTitle">4Taste<br>MENU</h1>
+          <p id="heroText"></p>
+        </div>
+        <div class="hero-card">
+          <div class="hero-stats">
+            <div class="stat"><b>12</b><span id="stat1">Pizza choices</span></div>
+            <div class="stat"><b>5</b><span id="stat2">Doner items</span></div>
+            <div class="stat"><b>3</b><span id="stat3">Burger choices</span></div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><b>4</b><span id="stat4">Fresh salads</span></div>
+            <div class="stat"><b>1</b><span id="stat5">Lasagna dish</span></div>
+            <div class="stat"><b>3</b><span id="stat6">Cold drinks</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-wrap">
+    <nav class="nav">
+      <a href="#pizza" id="navPizza">🍕 Pizza</a>
+      <a href="#doner" id="navDoner">🌯 Doner</a>
+      <a href="#burgers" id="navBurgers">🍔 Burgers</a>
+      <a href="#salads" id="navSalads">🥗 Salads</a>
+      <a href="#lasagna" id="navLasagna">🍝 Lasagna</a>
+      <a href="#drinks" id="navDrinks">🥤 Drinks</a>
+    </nav>
+  </div>
+
+  <main class="container">
+    <section class="section" id="pizza">
+      <div class="section-title">
+        <div>
+          <h2 id="pizzaHeading">🍕 Pizza</h2>
+          <p id="pizzaIntro"></p>
+        </div>
+      </div>
+      <div class="grid" id="pizzaGrid"></div>
+    </section>
+
+    <section class="section" id="doner">
+      <div class="section-title">
+        <div>
+          <h2 id="donerHeading">🌯 Doner</h2>
+          <p id="donerIntro"></p>
+        </div>
+      </div>
+      <div class="simple-list" id="donerList"></div>
+    </section>
+
+    <section class="section" id="burgers">
+      <div class="section-title">
+        <div>
+          <h2 id="burgerHeading">🍔 Burgers</h2>
+          <p id="burgerIntro"></p>
+        </div>
+      </div>
+      <div class="simple-list" id="burgerList"></div>
+    </section>
+
+    <section class="section" id="salads">
+      <div class="section-title">
+        <div>
+          <h2 id="saladHeading">🥗 Salads</h2>
+          <p id="saladIntro"></p>
+        </div>
+      </div>
+      <div class="simple-list" id="saladList"></div>
+    </section>
+
+    <section class="section" id="lasagna">
+      <div class="section-title">
+        <div>
+          <h2 id="lasagnaHeading">🍝 Lasagna</h2>
+          <p id="lasagnaIntro"></p>
+        </div>
+      </div>
+      <div class="simple-list" id="lasagnaList"></div>
+    </section>
+
+    <section class="section" id="drinks">
+      <div class="section-title">
+        <div>
+          <h2 id="drinksHeading">🥤 Cold Drinks</h2>
+          <p id="drinksIntro"></p>
+        </div>
+      </div>
+      <div class="simple-list" id="drinksList"></div>
+    </section>
+  </main>
+
+  <footer id="footerText"></footer>
+
+  <script>
+    const sizes = {
+      en: { small: 'Small', medium: 'Medium', large: 'Large' },
+      ku: { small: 'بچووک', medium: 'مامناوەند', large: 'گەورە' },
+      ar: { small: 'صغير', medium: 'وسط', large: 'كبير' }
+    };
+
+    const ui = {
+      en: {
+        badge: '🔥 Fresh • Delicious • Made to Impress',
+        heroTitle: '4Taste<br>MENU',
+        heroText: 'A bold black and orange restaurant menu with richer details, cleaner sections, and a more premium feel. Every item includes what’s inside it, and all pizzas now clearly show <b>Small</b>, <b>Medium</b>, and <b>Large</b> prices.',
+        stat1: 'Pizza choices', stat2: 'Doner items', stat3: 'Burger choices', stat4: 'Fresh salads', stat5: 'Lasagna dish', stat6: 'Cold drinks',
+        navPizza: '🍕 Pizza', navDoner: '🌯 Doner', navBurgers: '🍔 Burgers', navSalads: '🥗 Salads', navLasagna: '🍝 Lasagna', navDrinks: '🥤 Drinks',
+        pizzaHeading: '🍕 Pizza', pizzaIntro: 'All pizzas include size options. Crispy base, rich sauce, melted cheese, and signature toppings.',
+        donerHeading: '🌯 Doner', donerIntro: 'Fast, filling, and packed with flavor. Great for quick meals and bigger appetites.',
+        burgerHeading: '🍔 Burgers', burgerIntro: 'Juicy burgers with classic toppings, designed to be familiar, satisfying, and crowd-pleasing.',
+        saladHeading: '🥗 Salads', saladIntro: 'Fresh, colorful, and lighter choices with simple ingredients and clean flavor.',
+        lasagnaHeading: '🍝 Lasagna', lasagnaIntro: 'Warm, cheesy, baked comfort food with a rich and satisfying finish.',
+        drinksHeading: '🥤 Cold Drinks', drinksIntro: 'Simple cold drink options to complete the meal.',
+        footerText: '4Taste Menu • Premium black & orange static website design'
+      },
+      ku: {
+        badge: '🔥 تازە • خۆش • ئامادەکراو بۆ سەرسوڕمان',
+        heroTitle: 'مێنیوی<br>4Taste',
+        heroText: 'مێنیویەکی چێشتخانە بە ڕەنگی ڕەش و پرتەقاڵی بە وردەکاریی زیاتر، بەشە پاکتر و هەستێکی پڕ لە کوالێتی. هەموو خواردنێک پێکهاتەکانی خۆی هەیە و هەموو پیتزاکانیش نرخی <b>بچووک</b>، <b>مامناوەند</b> و <b>گەورە</b>یان دیارە.',
+        stat1: 'جۆری پیتزا', stat2: 'جۆری دۆنەر', stat3: 'جۆری بەرگەر', stat4: 'زەڵاتەی تازە', stat5: 'خواردنی لازانیا', stat6: 'خواردنەوەی سارد',
+        navPizza: '🍕 پیتزا', navDoner: '🌯 دۆنەر', navBurgers: '🍔 بەرگەر', navSalads: '🥗 زەڵاتە', navLasagna: '🍝 لازانیا', navDrinks: '🥤 خواردنەوە',
+        pizzaHeading: '🍕 پیتزا', pizzaIntro: 'هەموو پیتزاکان قەبارەی جیاوازن. بناغەی ترد، سۆسی دەوڵەمەند، پەنیرە توێژراو و سەرپۆشی تایبەت.',
+        donerHeading: '🌯 دۆنەر', donerIntro: 'خێرا، تێرکەر و پڕ لە تام. زۆر باشە بۆ خواردنی خێرا و برسیەتی زیاتر.',
+        burgerHeading: '🍔 بەرگەر', burgerIntro: 'بەرگەری ئاودار لەگەڵ سەرپۆشی کلاسیکی کە ئاسایی، دڵخواز و خۆشەویستن.',
+        saladHeading: '🥗 زەڵاتە', saladIntro: 'هەڵبژاردەی تازە، ڕەنگاوڕەنگ و سووکتر بە پێکهاتەی سادە و تامی پاک.',
+        lasagnaHeading: '🍝 لازانیا', lasagnaIntro: 'خواردنی گەرم، پەنیرەدار و لە تەنوورەوە هاتوو بە کۆتاییەکی دەوڵەمەند و تێرکەر.',
+        drinksHeading: '🥤 خواردنەوەی سارد', drinksIntro: 'هەڵبژاردەی سادەی خواردنەوەی سارد بۆ تەواوکردنی ژەمەکە.',
+        footerText: 'مێنیوی ٤ تەیست • دیزاینی وێبسایتی ستاتیکی ڕەش و پرتەقاڵی'
+      },
+      ar: {
+        badge: '🔥 طازج • لذيذ • مصنوع ليبهر',
+        heroTitle: 'قائمة<br>4Taste',
+        heroText: 'قائمة مطعم باللونين الأسود والبرتقالي مع تفاصيل أغنى وأقسام أنظف وإحساس أكثر فخامة. كل صنف يحتوي على مكوناته، وكل أنواع البيتزا تعرض الآن أسعار <b>الصغير</b> و<b>الوسط</b> و<b>الكبير</b> بوضوح.',
+        stat1: 'خيارات بيتزا', stat2: 'أصناف دونر', stat3: 'خيارات برغر', stat4: 'سلطات طازجة', stat5: 'طبق لازانيا', stat6: 'مشروبات باردة',
+        navPizza: '🍕 بيتزا', navDoner: '🌯 دونر', navBurgers: '🍔 برغر', navSalads: '🥗 سلطات', navLasagna: '🍝 لازانيا', navDrinks: '🥤 مشروبات',
+        pizzaHeading: '🍕 بيتزا', pizzaIntro: 'كل أنواع البيتزا تأتي بأحجام مختلفة. قاعدة مقرمشة، صلصة غنية، جبن مذاب، وإضافات مميزة.',
+        donerHeading: '🌯 دونر', donerIntro: 'سريع ومشبع ومليء بالنكهة. مناسب للوجبات السريعة والشهية الكبيرة.',
+        burgerHeading: '🍔 برغر', burgerIntro: 'برغر طري وعصيري مع إضافات كلاسيكية بطعم مألوف ومشبع ومحبوب.',
+        saladHeading: '🥗 سلطات', saladIntro: 'خيارات طازجة وملونة وأخف مع مكونات بسيطة وطعم نظيف.',
+        lasagnaHeading: '🍝 لازانيا', lasagnaIntro: 'وجبة دافئة ومخبوزة بالجبن بطعم غني ومشبع.',
+        drinksHeading: '🥤 مشروبات باردة', drinksIntro: 'خيارات مشروبات باردة بسيطة لإكمال الوجبة.',
+        footerText: 'قائمة ٤ تەیست • تصميم موقع ثابت فاخر بالأسود والبرتقالي'
+      }
+    };
+
+    const menu = {
+      pizza: [
+        {
+          priceLabel: { en: 'Classic Choice', ku: 'هەڵبژاردەی کلاسیک', ar: 'خيار كلاسيكي' },
+          name: { en: 'Margherita Pizza', ku: 'پیتزای مارگاریتا', ar: 'بيتزا مارغريتا' },
+          tagline: { en: 'Simple • Cheesy • Timeless', ku: 'سادە • پەنیرەدار • هەمیشەیی', ar: 'بسيطة • غنية بالجبن • خالدة' },
+          desc: { en: 'Fresh pizza dough topped with tomato sauce and plenty of melted cheese for a light, classic flavor.', ku: 'خمیرێکی تازەی پیتزا لەگەڵ سۆسی تەماتە و پەنیرێکی زۆر بۆ تامێکی سووک و کلاسیک.', ar: 'عجين بيتزا طازج مع صلصة طماطم وكمية وفيرة من الجبن المذاب لنكهة كلاسيكية خفيفة.' },
+          chips: { en: ['Tomato sauce','Cheese'], ku: ['سۆسی تەماتە','پەنیر'], ar: ['صلصة طماطم','جبن'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Sea Flavor', ku: 'تامی دەریا', ar: 'نكهة البحر' },
+          name: { en: 'Tuna Pizza', ku: 'پیتزای تونە', ar: 'بيتزا تونة' },
+          tagline: { en: 'Savory • Soft • Balanced', ku: 'خۆش • نەرم • هاوسەنگ', ar: 'مالحة • طرية • متوازنة' },
+          desc: { en: 'A smooth tomato and cheese base finished with tuna and onion for a rich and slightly sweet bite.', ku: 'بنەمایەکی نەرم لە سۆسی تەماتە و پەنیر، تەواو کراو بە تونە و پیاز بۆ تامێکی دەوڵەمەند و کەمێک شیرین.', ar: 'قاعدة ناعمة من الطماطم والجبن مع التونة والبصل لنكهة غنية ولمسة حلاوة خفيفة.' },
+          chips: { en: ['Tuna','Onion','Cheese'], ku: ['تونە','پیاز','پەنیر'], ar: ['تونة','بصل','جبن'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Best Seller', ku: 'زۆر فرۆشراو', ar: 'الأكثر مبيعاً' },
+          name: { en: 'Pepperoni Pizza', ku: 'پیتزای پێپەرۆنی', ar: 'بيتزا بيبروني' },
+          tagline: { en: 'Smoky • Bold • Cheesy', ku: 'دووکەڵی • بەهێز • پەنیرەدار', ar: 'مدخنة • قوية • جبنية' },
+          desc: { en: 'Classic pepperoni layered over tomato sauce and cheese for a deep, satisfying flavor with a slightly spicy edge.', ku: 'پێپەرۆنیی کلاسیک لەسەر سۆسی تەماتە و پەنیر بۆ تامێکی قووڵ و تێرکەر بە تیزییەکی سووک.', ar: 'شرائح بيبروني كلاسيكية فوق صلصة الطماطم والجبن لنكهة عميقة ومشبعة مع حدة خفيفة.' },
+          chips: { en: ['Pepperoni','Tomato sauce','Cheese'], ku: ['پێپەرۆنی','سۆسی تەماتە','پەنیر'], ar: ['بيبروني','صلصة طماطم','جبن'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Meaty', ku: 'گۆشتاوی', ar: 'غنية باللحم' },
+          name: { en: 'Bolognese Pizza', ku: 'پیتزای بۆلۆنیز', ar: 'بيتزا بولونيز' },
+          tagline: { en: 'Rich • Hearty • Comforting', ku: 'دەوڵەمەند • تێرکەر • خۆش', ar: 'غنية • مشبعة • مريحة' },
+          desc: { en: 'Pizza topped with bolognese-style minced meat sauce, cheese, and a strong savory finish.', ku: 'پیتزا لەگەڵ سۆسی گۆشتی وردی شێوازی بۆلۆنیز، پەنیر و کۆتاییەکی بەهێزی خۆش.', ar: 'بيتزا مع صلصة لحم مفروم على طريقة البولونيز وجبن ونهاية مالحة قوية.' },
+          chips: { en: ['Minced meat sauce','Cheese','Tomato base'], ku: ['سۆسی گۆشتی ورد','پەنیر','بنەمای تەماتە'], ar: ['صلصة لحم مفروم','جبن','قاعدة طماطم'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Folded', ku: 'تاوکراو', ar: 'مطوية' },
+          name: { en: 'Calzone Pizza', ku: 'پیتزای کالزۆن', ar: 'بيتزا كالزوني' },
+          tagline: { en: 'Stuffed • Warm • Filling', ku: 'پڕکراو • گەرم • تێرکەر', ar: 'محشوة • دافئة • مشبعة' },
+          desc: { en: 'A folded pizza filled with minced meat and melted cheese, baked for a soft center and golden crust.', ku: 'پیتزایەکی تاوکراو پڕ لە گۆشتی ورد و پەنیری توێژراو، لێنراو بۆ ناوەڕاستی نەرم و کەناڵی زێڕین.', ar: 'بيتزا مطوية محشوة باللحم المفروم والجبن المذاب، مخبوزة لتمنحك وسطاً طرياً وقشرة ذهبية.' },
+          chips: { en: ['Minced meat','Cheese','Folded crust'], ku: ['گۆشتی ورد','پەنیر','کەناڵی تاوکراو'], ar: ['لحم مفروم','جبن','قشرة مطوية'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Fresh Pick', ku: 'هەڵبژاردەی تازە', ar: 'خيار طازج' },
+          name: { en: 'Veggie Pizza', ku: 'پیتزای سەوزە', ar: 'بيتزا خضار' },
+          tagline: { en: 'Colorful • Light • Crunchy', ku: 'ڕەنگاوڕەنگ • سووک • تەرد', ar: 'ملونة • خفيفة • مقرمشة' },
+          desc: { en: 'A fresh mix of mushrooms, pepper, onion, olives, and corn over cheese for a lighter vegetable-loaded pizza.', ku: 'تێکەڵەیەکی تازە لە قارچک، بیبەر، پیاز، زەیتوون و گەنمەشامی لەسەر پەنیر بۆ پیتزایەکی سووکتر و پڕ لە سەوزە.', ar: 'مزيج طازج من الفطر والفلفل والبصل والزيتون والذرة فوق الجبن لبيتزا خفيفة وغنية بالخضار.' },
+          chips: { en: ['Mushrooms','Pepper','Onion','Olives','Corn'], ku: ['قارچک','بیبەر','پیاز','زەیتوون','گەنمەشامی'], ar: ['فطر','فلفل','بصل','زيتون','ذرة'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Tender', ku: 'نەرم', ar: 'طري' },
+          name: { en: 'Chicken Pizza', ku: 'پیتزای مریشک', ar: 'بيتزا دجاج' },
+          tagline: { en: 'Juicy • Smooth • Creamy', ku: 'ئاودار • نەرم • کریمی', ar: 'عصيرية • ناعمة • كريمية' },
+          desc: { en: 'A simple chicken and cheese pizza with a soft texture and a clean, crowd-friendly taste.', ku: 'پیتزایەکی سادەی مریشک و پەنیر بە تێکستۆری نەرم و تامێکی پاک و گونجاو بۆ هەمووان.', ar: 'بيتزا بسيطة بالدجاج والجبن بقوام طري وطعم لطيف يناسب الجميع.' },
+          chips: { en: ['Chicken','Cheese','Tomato base'], ku: ['مریشک','پەنیر','بنەمای تەماتە'], ar: ['دجاج','جبن','قاعدة طماطم'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Spicy Kick', ku: 'تامی توند', ar: 'لمسة حارة' },
+          name: { en: 'Mexican Pizza', ku: 'پیتزای مەکسیکی', ar: 'بيتزا مكسيكية' },
+          tagline: { en: 'Hot • Bold • Flavorful', ku: 'توند • بەهێز • پڕتام', ar: 'حارة • قوية • مليئة بالنكهة' },
+          desc: { en: 'Topped with meat, jalapeño, corn, and pepper for a stronger spicy taste with plenty of texture.', ku: 'سەرپۆشکراو بە گۆشت، جەلەپینۆ، گەنمەشامی و بیبەر بۆ تامێکی توندتر و تێکستۆرێکی زۆر.', ar: 'مغطاة باللحم والهلابينو والذرة والفلفل لنكهة حارة أقوى وقوام غني.' },
+          chips: { en: ['Meat','Jalapeño','Corn','Pepper'], ku: ['گۆشت','جەلەپینۆ','گەنمەشامی','بیبەر'], ar: ['لحم','هالبينو','ذرة','فلفل'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Loaded', ku: 'پڕکراو', ar: 'مليئة' },
+          name: { en: 'Mixed Meat Pizza', ku: 'پیتزای گۆشتی تێکەڵ', ar: 'بيتزا لحم مشكل' },
+          tagline: { en: 'Deep • Rich • Satisfying', ku: 'قووڵ • دەوڵەمەند • تێرکەر', ar: 'عميقة • غنية • مشبعة' },
+          desc: { en: 'A heavy meat pizza mixed with mushrooms, olives, and corn for a rich and filling combination.', ku: 'پیتزایەکی گۆشتاوی قورس لەگەڵ قارچک، زەیتوون و گەنمەشامی بۆ تێکەڵەیەکی دەوڵەمەند و تێرکەر.', ar: 'بيتزا غنية باللحم مع الفطر والزيتون والذرة لتوليفة مشبعة وغنية.' },
+          chips: { en: ['Meat','Mushrooms','Olives','Corn'], ku: ['گۆشت','قارچک','زەیتوون','گەنمەشامی'], ar: ['لحم','فطر','زيتون','ذرة'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'House Favorite', ku: 'دڵخوازی ماڵەوە', ar: 'مفضل المطعم' },
+          name: { en: 'Mixed Chicken Pizza', ku: 'پیتزای مریشکی تێکەڵ', ar: 'بيتزا دجاج مشكل' },
+          tagline: { en: 'Creamy • Warm • Balanced', ku: 'کریمی • گەرم • هاوسەنگ', ar: 'كريمية • دافئة • متوازنة' },
+          desc: { en: 'Chicken pizza blended with mushrooms and olives for a deeper flavor and a softer, richer bite.', ku: 'پیتزای مریشک لەگەڵ قارچک و زەیتوون بۆ تامێکی قووڵتر و لقەمێکی نەرمتر و دەوڵەمەندتر.', ar: 'بيتزا دجاج ممزوجة بالفطر والزيتون لنكهة أعمق ولقمة أكثر نعومة وغنى.' },
+          chips: { en: ['Chicken','Mushrooms','Olives'], ku: ['مریشک','قارچک','زەیتوون'], ar: ['دجاج','فطر','زيتون'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Street Style', ku: 'ستایلی شەقام', ar: 'ستايل الشارع' },
+          name: { en: 'Doner Pizza', ku: 'پیتزای دۆنەر', ar: 'بيتزا دونر' },
+          tagline: { en: 'Savory • Toasted • Strong', ku: 'خۆش • برژاو • بەهێز', ar: 'مالحة • محمصة • قوية' },
+          desc: { en: 'Doner meat and onion over cheese give this pizza a grilled, juicy, and very satisfying profile.', ku: 'گۆشتی دۆنەر و پیاز لەسەر پەنیر ئەم پیتزایە دەکاتەوە تامدار، ئاودار و زۆر تێرکەر.', ar: 'لحم الدونر والبصل فوق الجبن يمنحان هذه البيتزا طابعاً مشوياً وعصيرياً ومشبعاً جداً.' },
+          chips: { en: ['Doner meat','Onion','Cheese'], ku: ['گۆشتی دۆنەر','پیاز','پەنیر'], ar: ['لحم دونر','بصل','جبن'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        },
+        {
+          priceLabel: { en: 'Signature Mix', ku: 'تێکەڵی تایبەت', ar: 'خلطة مميزة' },
+          name: { en: '4 Taste Pizza', ku: 'پیتزای 4 تەیست', ar: 'بيتزا 4 تەیست' },
+          tagline: { en: 'Variety • Premium • Big Flavor', ku: 'جۆراوجۆر • پڕیمیۆم • تامی گەورە', ar: 'متنوعة • فاخرة • نكهة كبيرة' },
+          desc: { en: 'A combination pizza with chicken, meat, pepperoni, and doner for anyone who wants everything in one slice.', ku: 'پیتزایەکی تێکەڵ بە مریشک، گۆشت، پێپەرۆنی و دۆنەر بۆ ئەوانەی هەموو شتێک لە یەک پارچەدا دەیانەوێت.', ar: 'بيتزا مشكلة بالدجاج واللحم والبيبروني والدونر لمن يريد كل شيء في شريحة واحدة.' },
+          chips: { en: ['Chicken','Meat','Pepperoni','Doner'], ku: ['مریشک','گۆشت','پێپەرۆنی','دۆنەر'], ar: ['دجاج','لحم','بيبروني','دونر'] },
+          prices: ['5000 IQD','6000 IQD','8000 IQD']
+        }
+      ],
+      doner: [
+        { name:{en:'Small Sandwich',ku:'ساندویچی بچووک',ar:'ساندويش صغير'}, desc:{en:'Fresh bread filled with doner meat and simple salad for a quick snack-style meal.',ku:'نانێکی تازە پڕکراو بە گۆشتی دۆنەر و زەڵاتەی سادە بۆ ژەمێکی خێرا.',ar:'خبز طازج محشو بلحم الدونر وسلطة بسيطة لوجبة سريعة.'}, price:'2000 IQD' },
+        { name:{en:'Large Sandwich',ku:'ساندویچی گەورە',ar:'ساندويش كبير'}, desc:{en:'A bigger doner sandwich with more meat and salad, made for a more filling bite.',ku:'ساندویچێکی دۆنەری گەورەتر بە گۆشت و زەڵاتەی زیاتر بۆ لقەمێکی تێرکەرتر.',ar:'ساندويش دونر أكبر مع لحم وسلطة أكثر لوجبة أكثر شبعا.'}, price:'5000 IQD' },
+        { name:{en:'Doner Roll',ku:'ڕۆڵی دۆنەر',ar:'رول دونر'}, desc:{en:'Wrapped doner with vegetables and sauces in soft bread for an easy handheld meal.',ku:'دۆنەری پێچراو لەگەڵ سەوزەوات و سۆس لە ناو نانی نەرم بۆ خواردنێکی ئاسان.',ar:'دونر ملفوف مع خضار وصلصات داخل خبز طري لوجبة سهلة باليد.'}, price:'6000 IQD' },
+        { name:{en:'Doner Plate',ku:'پلیتەی دۆنەر',ar:'طبق دونر'}, desc:{en:'Generous serving of doner with fries and salad, ideal when you want a full dish.',ku:'بڕێکی باش لە دۆنەر لەگەڵ فڕایز و زەڵاتە، گونجاو کاتێک دەتەوێت خواردنێکی تەواو.',ar:'حصة وفيرة من الدونر مع البطاطا والسلطة، مثالية عندما تريد طبقاً كاملاً.'}, price:'8000 IQD' },
+        { name:{en:'Viking Doner',ku:'دۆنەری ڤایکینگ',ar:'دونر فايكنغ'}, desc:{en:'A richer doner option with a stronger portion and heavier flavor for bigger appetites.',ku:'هەڵبژاردەیەکی دەوڵەمەندتری دۆنەر بە بڕێکی زیاترو تامێکی قووڵتر بۆ برسیەتی گەورە.',ar:'خيار دونر أغنى مع كمية أكبر ونكهة أثقل للشهية الكبيرة.'}, price:'7000 IQD' }
+      ],
+      burgers: [
+        { name:{en:'Classic Burger',ku:'بەرگەری کلاسیک',ar:'برغر كلاسيكي'}, desc:{en:'Beef patty with lettuce, tomato, and onion inside a soft burger bun.',ku:'پەتێی گۆشت لەگەڵ کاهوو، تەماتە و پیاز لە ناو نانی بەرگەر.',ar:'قطعة لحم بقري مع خس وطماطم وبصل داخل خبز برغر طري.'}, price:'6000 IQD' },
+        { name:{en:'Cheese Burger',ku:'بەرگەری پەنیر',ar:'تشيز برغر'}, desc:{en:'Beef burger topped with cheese, lettuce, tomato, and onion for a creamy finish.',ku:'بەرگەری گۆشت بە پەنیر، کاهوو، تەماتە و پیاز بۆ کۆتاییەکی کریمی.',ar:'برغر لحم بقري مع جبن وخس وطماطم وبصل لنهاية كريمية.'}, price:'6000 IQD' },
+        { name:{en:'BBQ Burger',ku:'بەرگەری BBQ',ar:'برغر باربكيو'}, desc:{en:'Beef burger with BBQ sauce and fresh vegetables for a smoky and slightly sweet taste.',ku:'بەرگەری گۆشت لەگەڵ سۆسی BBQ و سەوزەواتی تازە بۆ تامێکی دووکەڵی و کەمێک شیرین.',ar:'برغر لحم بقري مع صلصة باربكيو وخضار طازجة لنكهة مدخنة ولمسة حلاوة خفيفة.'}, price:'6000 IQD' },
+        { name:{en:'Fries',ku:'فڕایز',ar:'بطاطا مقلية'}, desc:{en:'Golden crispy fries, perfect on the side with burgers or doner meals.',ku:'فڕایزی برژاو و زێڕین، باشە وەک لایەن لەگەڵ بەرگەر یان دۆنەر.',ar:'بطاطا مقلية ذهبية ومقرمشة، مثالية كطبق جانبي مع البرغر أو الدونر.'}, price:'2000 IQD' }
+      ],
+      salads: [
+        { name:{en:'Vegetable Salad',ku:'زەڵاتەی سەوزە',ar:'سلطة خضار'}, desc:{en:'A fresh salad made with mixed vegetables for a light and refreshing plate.',ku:'زەڵاتەیەکی تازە لە سەوزەی تێکەڵ بۆ پلیتێکی سووک و تازەکەرەوە.',ar:'سلطة طازجة من خضار مشكلة لطبق خفيف ومنعش.'}, price:'6000 IQD' },
+        { name:{en:'Chicken Salad',ku:'زەڵاتەی مریشک',ar:'سلطة دجاج'}, desc:{en:'Fresh vegetables topped with chicken for a balanced and protein-rich meal.',ku:'سەوزەی تازە لەگەڵ مریشک لەسەر بۆ ژەمێکی هاوسەنگ و پڕۆتین‌دار.',ar:'خضار طازجة مع دجاج لوجبة متوازنة وغنية بالبروتين.'}, price:'8000 IQD' },
+        { name:{en:'Doner Salad',ku:'زەڵاتەی دۆنەر',ar:'سلطة دونر'}, desc:{en:'A fresh vegetable salad served with doner meat for a stronger savory flavor.',ku:'زەڵاتەی سەوزەی تازە لەگەڵ گۆشتی دۆنەر بۆ تامێکی خۆشتری توند.',ar:'سلطة خضار طازجة تقدم مع لحم الدونر لنكهة أقوى.'}, price:'8000 IQD' },
+        { name:{en:'Tuna Salad',ku:'زەڵاتەی تونە',ar:'سلطة تونة'}, desc:{en:'Vegetable salad combined with tuna for a lighter seafood-inspired option.',ku:'زەڵاتەی سەوزە لەگەڵ تونە بۆ هەڵبژاردەیەکی سووکتر بە هەستی دەریایی.',ar:'سلطة خضار مع تونة لخيار أخف بنكهة مستوحاة من المأكولات البحرية.'}, price:'8000 IQD' }
+      ],
+      lasagna: [
+        { name:{en:'Lasagna',ku:'لازانیا',ar:'لازانيا'}, desc:{en:'Layered pasta baked with meat sauce and cheese for a rich and comforting meal.',ku:'پاستای چین‌چین لە تەنووردا لەگەڵ سۆسی گۆشت و پەنیر بۆ ژەمێکی دەوڵەمەند و خۆش.',ar:'باستا بطبقات مخبوزة مع صلصة اللحم والجبن لوجبة غنية ومريحة.'}, price:'7000 IQD' }
+      ],
+      drinks: [
+        { name:{en:'Cola',ku:'کۆلا',ar:'كولا'}, desc:{en:'Cold and refreshing soft drink.',ku:'خواردنەوەی سارد و تازەکەرەوە.',ar:'مشروب غازي بارد ومنعش.'}, price:'500 IQD' },
+        { name:{en:'Ayran',ku:'ئایران',ar:'عيران'}, desc:{en:'Cool yogurt drink, especially good with doner and grilled food.',ku:'خواردنەوەی ماستی سارد، بەتایبەت لەگەڵ دۆنەر و خواردنی برژاو.',ar:'مشروب لبن بارد، مناسب جداً مع الدونر والمشاوي.'}, price:'500 IQD' },
+        { name:{en:'Water',ku:'ئاو',ar:'ماء'}, desc:{en:'Chilled bottled water.',ku:'ئاوی ساردکراوی بوتڵ.',ar:'ماء بارد معبأ.'}, price:'500 IQD' }
+      ]
+    };
+
+    function createPizzaCard(item, lang){
+      const labels = sizes[lang];
+      return `
+        <article class="card">
+          <div class="card-top"><h3>${item.name[lang]}</h3><div class="price">${item.priceLabel[lang]}</div></div>
+          <div class="tagline">${item.tagline[lang]}</div>
+          <p class="desc">${item.desc[lang]}</p>
+          <div class="chips">${item.chips[lang].map(chip => `<span class="chip">${chip}</span>`).join('')}</div>
+          <div class="sizes">
+            <div class="size-box"><span>${labels.small}</span><b>${item.prices[0]}</b></div>
+            <div class="size-box"><span>${labels.medium}</span><b>${item.prices[1]}</b></div>
+            <div class="size-box"><span>${labels.large}</span><b>${item.prices[2]}</b></div>
+          </div>
+        </article>`;
+    }
+
+    function createSimpleItem(item, lang){
+      return `<div class="simple-item"><div><h3>${item.name[lang]}</h3><p>${item.desc[lang]}</p></div><div class="price">${item.price}</div></div>`;
+    }
+
+    function setLanguage(lang){
+      const t = ui[lang];
+      document.documentElement.lang = lang === 'ku' ? 'ckb' : lang;
+      document.body.classList.toggle('rtl', lang !== 'en');
+      document.body.dir = lang === 'en' ? 'ltr' : 'rtl';
+
+      Object.keys(t).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = t[id];
+      });
+
+      document.getElementById('pizzaGrid').innerHTML = menu.pizza.map(item => createPizzaCard(item, lang)).join('');
+      document.getElementById('donerList').innerHTML = menu.doner.map(item => createSimpleItem(item, lang)).join('');
+      document.getElementById('burgerList').innerHTML = menu.burgers.map(item => createSimpleItem(item, lang)).join('');
+      document.getElementById('saladList').innerHTML = menu.salads.map(item => createSimpleItem(item, lang)).join('');
+      document.getElementById('lasagnaList').innerHTML = menu.lasagna.map(item => createSimpleItem(item, lang)).join('');
+      document.getElementById('drinksList').innerHTML = menu.drinks.map(item => createSimpleItem(item, lang)).join('');
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+    });
+
+    setLanguage('en');
+  </script>
+</body>
+</html>
